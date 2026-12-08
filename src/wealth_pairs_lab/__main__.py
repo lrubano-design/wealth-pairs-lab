@@ -11,6 +11,7 @@ import pandas as pd
 from .backtest import run_backtest
 from .data import download_prices
 from .metrics import calculate_metrics
+from .plots import save_diagnostic_chart
 from .strategy import fit_pair, make_signals
 from .wealth_context import due_diligence_notes
 
@@ -41,9 +42,7 @@ def main() -> None:
         raise SystemExit("Insufficient observations for the selected train/test split.")
 
     model = fit_pair(train, args.asset_a.upper(), args.asset_b.upper())
-    signals = make_signals(
-        model, test, entry_z=args.entry_z, exit_z=args.exit_z
-    )
+    signals = make_signals(model, test, entry_z=args.entry_z, exit_z=args.exit_z)
     results = run_backtest(
         test, signals, model, transaction_cost_bps=args.transaction_cost_bps
     )
@@ -77,6 +76,8 @@ def main() -> None:
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
     results.to_csv(output / "backtest.csv", index_label="date")
+    chart_path = save_diagnostic_chart(results, output / "diagnostics.png")
+    summary["chart"] = str(chart_path)
     (output / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
