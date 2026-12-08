@@ -22,7 +22,7 @@ def run_backtest(
         raise ValueError("transaction_cost_bps cannot be negative.")
 
     aligned = prices[[model.asset_a, model.asset_b]].join(
-        signals[["position"]], how="inner"
+        signals[["position", "spread", "zscore"]], how="inner"
     ).dropna()
     if aligned.empty:
         raise ValueError("Prices and signals have no overlapping observations.")
@@ -49,6 +49,8 @@ def run_backtest(
     result = pd.DataFrame(index=aligned.index)
     result["asset_a_return"] = asset_returns[model.asset_a]
     result["asset_b_return"] = asset_returns[model.asset_b]
+    result["spread"] = aligned["spread"]
+    result["zscore"] = aligned["zscore"]
     result["signal_position"] = aligned["position"]
     result["held_position"] = held_position
     result["gross_return"] = pair_return
