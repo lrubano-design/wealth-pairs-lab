@@ -10,7 +10,12 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-def save_diagnostic_chart(results: pd.DataFrame, output_path: str | Path) -> Path:
+def save_diagnostic_chart(
+    results: pd.DataFrame,
+    output_path: str | Path,
+    entry_z: float = 2.0,
+    exit_z: float = 0.5,
+) -> Path:
     """Save equity, spread z-score, and drawdown panels to a PNG file."""
     required = {"equity_curve", "zscore"}
     missing = required.difference(results.columns)
@@ -37,12 +42,14 @@ def save_diagnostic_chart(results: pd.DataFrame, output_path: str | Path) -> Pat
     axes[0].grid(True, alpha=0.25)
 
     axes[1].plot(dates, results["zscore"], linewidth=1.2, label="Spread z-score")
-    axes[1].axhline(2.0, linestyle="--", linewidth=1, label="Illustrative +2 entry")
-    axes[1].axhline(-2.0, linestyle="--", linewidth=1, label="Illustrative -2 entry")
+    axes[1].axhline(entry_z, linestyle="--", linewidth=1, label="Entry threshold")
+    axes[1].axhline(-entry_z, linestyle="--", linewidth=1)
+    axes[1].axhline(exit_z, linestyle=":", linewidth=1, label="Exit band")
+    axes[1].axhline(-exit_z, linestyle=":", linewidth=1)
     axes[1].axhline(0.0, linewidth=0.8)
     axes[1].set_ylabel("Z-score")
     axes[1].set_title("Mean-reversion signal diagnostic")
-    axes[1].legend(loc="best", ncol=3)
+    axes[1].legend(loc="best", ncol=2)
     axes[1].grid(True, alpha=0.25)
 
     axes[2].fill_between(dates, drawdown, 0.0, alpha=0.3)
